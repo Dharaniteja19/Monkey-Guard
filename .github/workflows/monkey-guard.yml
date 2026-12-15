@@ -1,0 +1,46 @@
+name: Monkey Guard checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SDL_AUDIODRIVER: dummy
+      PYGAME_HIDE_SUPPORT_PROMPT: '1'
+      YOLO_AUTOINSTALL: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        run: python -m unittest -v test_alert
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Verify weights, inference and audio decoding
+        run: |
+          python - <<'PY'
+          import numpy as np
+          from pygame import mixer
+          from ultralytics import YOLO
+          from Final_detect import target_ids
+
+          mixer.init()
+          for weights, label, audio in [('best.pt', 'monkey', 'alert1.mp3'),
+                                        ('yolov5su.pt', 'person', 'alert.wav')]:
+              model = YOLO(weights)
+              ids = target_ids(model.names, label)
+              assert ids, model.names
+              image = np.zeros((320, 320, 3), dtype=np.uint8)
+              result = model(image, classes=ids, conf=0.5, device='cpu', imgsz=320)[0]
+              assert result.plot().shape == image.shape
+              assert mixer.Sound(audio).get_length() > 0
+              print('Verified', weights, label, audio)
+          mixer.quit()
+          PY
