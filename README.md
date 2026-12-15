@@ -1,5 +1,23 @@
 # Monkey Guard
 
+[![Monkey Guard checks](https://github.com/Dharaniteja19/Monkey-Guard/actions/workflows/monkey-guard.yml/badge.svg?branch=main)](https://github.com/Dharaniteja19/Monkey-Guard/actions/workflows/monkey-guard.yml)
+
+## Automated test results
+
+[Run #2](https://github.com/Dharaniteja19/Monkey-Guard/actions/runs/49486146154) **passed** on 15 December 2026 at commit [`221224f`](https://github.com/Dharaniteja19/Monkey-Guard/commit/221224f62c80c8c9520ddaa55314f019894c6c7f) using Python 3.11 on Ubuntu. GitHub reported no warnings.
+
+| Check | Result | What the test verified |
+| --- | --- | --- |
+| Alarm timing | 2/2 passed | Interrupted detections reset the timer. The alert stops on exit or timeout and can rearm. |
+| Class matching | 2/2 passed | The bundled monkey label resolves correctly. Exact matches take priority and unrelated labels are rejected. |
+| CPU inference | 2/2 models passed | `best.pt` and `yolov5su.pt` each processed a blank 320 × 320 frame and returned an annotated image of the expected size. |
+| Audio decoding | 2/2 files passed | Pygame loaded `alert1.mp3` and `alert.wav` with a silent audio driver and confirmed both had positive duration. |
+
+These checks do not measure detection accuracy, Raspberry Pi performance, live camera input or speaker output.
+
+The badge shows the latest manual run on `main`. To repeat the checks, open [Monkey Guard checks](https://github.com/Dharaniteja19/Monkey-Guard/actions/workflows/monkey-guard.yml), select **Run workflow**, choose `main` and confirm.
+
+
 ## Run locally
 
 Use Python 3.11 in a virtual environment. From the repository root, run the timing and label tests with no camera or third-party packages required.
