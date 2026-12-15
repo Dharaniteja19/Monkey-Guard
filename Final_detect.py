@@ -1,71 +1,80 @@
-import cv2
-import torch
-import time
-from ultralytics import YOLO
-from playsound import playsound  # To play siren sound
-import threading  # For playing siren without blocking detection
+"""Camera alert. Run with --help for configuration."""
+import argparse
+from pathlib import Path
+from time import monotonic
 
-# Load the trained YOLO model
-model = YOLO("D:\\stl\\best.pt")  # Change path if needed
+ROOT = Path(__file__).resolve().parent
 
-# Initialize webcam
-cap = cv2.VideoCapture(0)
 
-siren_active = False  # Flag to check if siren is currently playing
-detection_start_time = 0  # Time when monkey detection starts
-DETECTION_THRESHOLD = 2  # Detection should be continuous for 2 seconds to trigger the siren
+class Alert:
+    def __init__(self, sound, delay=5, duration=25):
+        self.sound = sound
+        self.delay = delay
+        self.duration = duration
+        self.first = self.started = None
+        self.active = False
 
-def play_siren():
-    global siren_active
-    siren_active = True
-    playsound("D:\\stl\\alert1.mp3")  # Replace with actual siren sound file
-    siren_active = False  # Reset after sound completes
+    def update(self, seen, now):
+        if not seen:
+            if self.active:
+                self.sound.stop()
+            self.first = self.started = None
+            self.active = False
+        elif self.first is None:
+            self.first = now
+        elif self.started is None and now - self.first >= self.delay:
+            self.sound.play(loops=-1, maxtime=int(self.duration * 1000))
+            self.started = now
+            self.active = True
+        elif self.active and now - self.started >= self.duration:
+            self.sound.stop()
+            self.active = False
 
-while True:
-    ret, frame = cap.read()
-    if not ret:
-        break
 
-    # Run YOLO model on the frame
-    results = model(frame)
+def main(default_label="monkey", weights="best.pt", audio="alert1.mp3"):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, default=ROOT / weights)
+    parser.add_argument("--audio", type=Path, default=ROOT / audio)
+    parser.add_argument("--label", default=default_label)
+    parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument("--delay", type=float, default=5)
+    parser.add_argument("--duration", type=float, default=25)
+    args = parser.parse_args()
+    if not (0 < args.delay < float("inf") and 0.001 <= args.duration <= 86400):
+        parser.error("Use a positive delay and a duration of 0.001 to 86400 seconds")
+    for path in (args.model, args.audio):
+        if not path.is_file():
+            parser.error(f"Missing file: {path}")
 
-    monkey_detected = False  # Flag to check if monkey is detected in the frame
+    import cv2
+    from pygame import mixer
+    from ultralytics import YOLO
 
-    for result in results:
-        for box in result.boxes:
-            class_id = int(box.cls[0])  # Get detected class ID
-            confidence = box.conf[0]  # Confidence score
+    model = YOLO(str(args.model))
+    targets = [i for i, name in model.names.items()
+               if name.casefold() == args.label.casefold()]
+    if not targets:
+        parser.error(f"Unknown label {args.label}. Available: {model.names}")
+    cap = cv2.VideoCapture(args.camera)
+    try:
+        if not cap.isOpened():
+            raise RuntimeError("Cannot open camera")
+        mixer.init()
+        alarm = Alert(mixer.Sound(str(args.audio)), args.delay, args.duration)
+        while True:
+            ok, frame = cap.read()
+            if not ok:
+                raise RuntimeError("Camera frame unavailable")
+            result = model(frame, classes=targets, conf=0.5, verbose=False)[0]
+            alarm.update(len(result.boxes) > 0, monotonic())
+            cv2.imshow("Detection", result.plot())
+            if cv2.waitKey(1) & 255 == ord("q"):
+                break
+    finally:
+        cap.release()
+        mixer.quit()
+        cv2.destroyAllWindows()
 
-            if class_id == 0 and confidence > 0.5:  # Change ID if needed
-                monkey_detected = True
 
-                # Draw bounding box
-                x1, y1, x2, y2 = map(int, box.xyxy[0])
-                cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 0, 255), 2)
-                cv2.putText(frame, "Monkey Detected!", (x1, y1 - 10),
-                            cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
-
-                # If it's the first time the monkey is detected, start tracking
-                if detection_start_time == 0:
-                    detection_start_time = time.time()
-
-    # If the monkey is detected for a continuous 2 seconds
-    if monkey_detected:
-        if time.time() - detection_start_time >= DETECTION_THRESHOLD and not siren_active:
-            threading.Thread(target=play_siren).start()
-            detection_start_time = 0  # Reset the timer after triggering siren
-
-    # If the monkey is no longer detected, reset the detection timer
-    if not monkey_detected:
-        detection_start_time = 0
-
-    # Show frame
-    cv2.imshow("Monkey Detection", frame)
-
-    # Press 'q' to exit
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
-
-# Release resources
-cap.release()
-cv2.destroyAllWindows()
+if __name__ == "__main__":
+    main()
