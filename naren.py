@@ -3,4 +3,4 @@ from Final_detect import main
 
 
 if __name__ == "__main__":
-    main("person", "yolov5s.pt", "alert.wav")
+    main("person", "yolov5su.pt", "alert.wav")

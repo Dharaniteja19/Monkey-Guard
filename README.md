@@ -2,7 +2,7 @@
 
 ## Run locally
 
-Use Python 3.11 in a virtual environment. From the repository root, run the timing tests with no camera or third-party packages required.
+Use Python 3.11 in a virtual environment. From the repository root, run the timing and label tests with no camera or third-party packages required.
 
 ```sh
 python -m unittest -v test_alert
@@ -15,12 +15,12 @@ python -m pip install -r requirements.txt
 python Final_detect.py --camera 0 --label monkey
 ```
 
-Press **q** in the video window to exit. The default files are `best.pt` and `alert1.mp3` beside the script. Use `--model` and `--audio` to choose other files. The label must match a class in the weights, ignoring case. For a legacy YOLOv5 checkpoint, use a compatible Ultralytics export if the loader rejects the original.
+Press **q** in the video window to exit. The default files are `best.pt` and `alert1.mp3` beside the script. Use `--model` and `--audio` to choose other files. Labels are case-insensitive. The default `monkey` also matches the bundled checkpoint's class `monkey 2 - v2 2024-05-12 1-49am`. Exact matches take priority. Other labels must match a class in the model. Use only trusted weights.
 
-The default `--delay 5 --duration 25` settings allow one alarm per continuous sighting. A frame without the target stops playback and rearms the timer. The tests use a mock sound object and do not validate model accuracy or hardware. The separate `naren.py` demo targets people.
+The default `--delay 5 --duration 25` settings allow one alarm per continuous sighting. A frame without the target stops playback and rearms the timer. The tests use a mock sound object and do not validate model accuracy or hardware. The separate `naren.py` demo targets people with the bundled `yolov5su.pt` weights.
 
 
-**Raspberry Pi 4** · **YOLOv5** · **OpenCV**
+**Raspberry Pi 4** · **YOLOv8** · **OpenCV**
 
 Monkey Guard monitors a live camera feed for monkeys near farms, homes and campuses. A short confirmation window filters out brief detections before the alarm sounds.
 
@@ -50,7 +50,7 @@ The system consists of the following components:
 
 * **Camera Module** – Captures real-time video feed  
 * **Raspberry Pi 4** – Processes frames and runs AI model  
-* **YOLOv5 Model** – Detects monkeys in real time  
+* **YOLOv8 Model** – Detects monkeys in real time  
 * **Detection Logic** – Confirms intrusion based on time threshold  
 * **Alarm System** – Activates siren for deterrence  
 
@@ -59,9 +59,9 @@ The system consists of the following components:
 # Working Principle
 
 1. Camera continuously captures live video  
-2. Frames are processed using the YOLOv5 model  
+2. Frames are processed using the YOLOv8 model  
 3. If a monkey is detected continuously for **5 seconds**, intrusion is confirmed  
-4. Alarm system is triggered for **25 seconds**  
+4. Alarm system is triggered for up to **25 seconds**  
 5. System resets once the monkey leaves the frame  
 
 ---
@@ -71,7 +71,7 @@ The system consists of the following components:
 | Feature              | Specification                     |
 |---------------------|----------------------------------|
 | Processing Unit     | Raspberry Pi 4                   |
-| Detection Model     | YOLOv5                           |
+| Detection Model     | YOLOv8                           |
 | Input               | Live Camera Feed                 |
 | Detection Type      | Real-Time Object Detection       |
 | Alarm Duration      | 25 seconds                       |
@@ -82,7 +82,7 @@ The system consists of the following components:
 
 # AI Model Details
 
-- **Model Used:** YOLOv5  
+- **Model Used:** YOLOv8  
 - **Framework:** PyTorch  
 - **Dataset:**
   - COCO Dataset (base training)
@@ -105,7 +105,7 @@ The system consists of the following components:
 - Python  
 - OpenCV  
 - PyTorch  
-- YOLOv5  
+- YOLOv8  
 - NumPy  
 
 ---
@@ -124,7 +124,7 @@ The system uses a **time-based confirmation mechanism**:
 # Alarm System
 
 - Triggered after confirmed detection  
-- Runs for **25 seconds**  
+- Runs for up to **25 seconds**  
 - Stops early if the monkey exits the frame  
 - Uses high-frequency sound for deterrence  
 

@@ -31,6 +31,18 @@ class Alert:
             self.active = False
 
 
+def target_ids(names, label):
+    """Resolve exact labels first, then the bundled dataset's monkey alias."""
+    items = names.items() if isinstance(names, dict) else enumerate(names)
+    classes = {i: name.strip().casefold() for i, name in items}
+    key = label.strip().casefold()
+    exact = [i for i, name in classes.items() if name == key]
+    if exact or key != "monkey":
+        return exact
+    return [i for i, name in classes.items()
+            if name == "monkey 2 - v2 2024-05-12 1-49am"]
+
+
 def main(default_label="monkey", weights="best.pt", audio="alert1.mp3"):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, default=ROOT / weights)
@@ -46,13 +58,15 @@ def main(default_label="monkey", weights="best.pt", audio="alert1.mp3"):
         if not path.is_file():
             parser.error(f"Missing file: {path}")
 
-    import cv2
-    from pygame import mixer
-    from ultralytics import YOLO
+    try:
+        import cv2
+        from pygame import mixer
+        from ultralytics import YOLO
+    except ImportError as exc:
+        parser.error(f"{exc}. Run python -m pip install -r requirements.txt")
 
     model = YOLO(str(args.model))
-    targets = [i for i, name in model.names.items()
-               if name.casefold() == args.label.casefold()]
+    targets = target_ids(model.names, args.label)
     if not targets:
         parser.error(f"Unknown label {args.label}. Available: {model.names}")
     cap = cv2.VideoCapture(args.camera)

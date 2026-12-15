@@ -1,6 +1,20 @@
 import unittest
 from unittest.mock import Mock
-from Final_detect import Alert
+from Final_detect import Alert, target_ids
+
+
+class LabelTests(unittest.TestCase):
+    def test_bundled_model(self):
+        names = {0: "monkey 2 - v2 2024-05-12 1-49am"}
+        self.assertEqual(target_ids(names, "monkey"), [0])
+        self.assertEqual(target_ids(names, "person"), [])
+
+    def test_exact_match_first(self):
+        names = ["monkey 2 - v2 2024-05-12 1-49am", "Monkey"]
+        self.assertEqual(target_ids(names, " MONKEY "), [1])
+        self.assertEqual(target_ids(["person", "monkeypox"], "monkey"), [])
+        self.assertEqual(target_ids(["person"], "person"), [0])
+
 
 
 class AlertTests(unittest.TestCase):
