@@ -1,12 +1,14 @@
-# 🐒 Monkey Guard System (AI-Based Intrusion Detection)
+# Monkey Guard
 
-## Overview
+**Raspberry Pi 4** · **YOLOv5** · **OpenCV**
 
-The **Monkey Guard System** is an AI-powered real-time detection and deterrence system designed to prevent monkey intrusions in residential areas, farms, hostels, and public spaces.
+Monkey Guard monitors a live camera feed for monkeys near farms, homes and campuses. A short confirmation window filters out brief detections before the alarm sounds.
 
-The system uses **computer vision and deep learning (YOLOv5)** deployed on a **Raspberry Pi** to detect monkeys from live video feeds and automatically trigger an alarm system to deter them.
+[Hardware](#system-architecture) · [Detection script](Final_detect.py) · [Model weights](best.pt) · [Dependencies](requirements.txt) · [Limitations](#limitations)
 
-This project focuses on providing a **low-cost, scalable, and autonomous wildlife monitoring solution** to reduce human-wildlife conflict.
+| Input | Confirmation | Response |
+| --- | --- | --- |
+| Live video | 5 seconds of continuous detection | Up to 25 seconds of audio, ending early if the monkey leaves |
 
 ---
 
@@ -166,4 +168,4 @@ ECE Student
 
 # License
 
-This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for the terms included with this repository.
