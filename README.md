@@ -1,5 +1,25 @@
 # Monkey Guard
 
+## Run locally
+
+Use Python 3.11 in a virtual environment. From the repository root, run the timing tests with no camera or third-party packages required.
+
+```sh
+python -m unittest -v test_alert
+```
+
+For live detection, use a desktop session with a camera, speakers and a compatible PyTorch build. Start at low volume.
+
+```sh
+python -m pip install -r requirements.txt
+python Final_detect.py --camera 0 --label monkey
+```
+
+Press **q** in the video window to exit. The default files are `best.pt` and `alert1.mp3` beside the script. Use `--model` and `--audio` to choose other files. The label must match a class in the weights, ignoring case. For a legacy YOLOv5 checkpoint, use a compatible Ultralytics export if the loader rejects the original.
+
+The default `--delay 5 --duration 25` settings allow one alarm per continuous sighting. A frame without the target stops playback and rearms the timer. The tests use a mock sound object and do not validate model accuracy or hardware. The separate `naren.py` demo targets people.
+
+
 **Raspberry Pi 4** · **YOLOv5** · **OpenCV**
 
 Monkey Guard monitors a live camera feed for monkeys near farms, homes and campuses. A short confirmation window filters out brief detections before the alarm sounds.
