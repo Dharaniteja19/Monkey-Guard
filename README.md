@@ -18,6 +18,16 @@ These checks do not measure detection accuracy, Raspberry Pi performance, live c
 The badge shows the latest manual run on `main`. To repeat the checks, open [Monkey Guard checks](https://github.com/Dharaniteja19/Monkey-Guard/actions/workflows/monkey-guard.yml), select **Run workflow**, choose `main` and confirm.
 
 
+## YOLOv5 evaluation from the project report
+
+The Monkey Guard project report records 67.5% mAP at IoU 0.5 across two classes. Average precision was 67.9% for monkeys and 67.1% for humans. These results apply to the YOLOv5 evaluation in the report. The current YOLOv8 implementation needs a separate evaluation.
+
+| Precision vs. recall | Precision vs. confidence |
+| --- | --- |
+| [![Precision vs. recall. AP at IoU 0.5 was 67.9% for monkeys and 67.1% for humans.](assets/monkey-precision-recall.png)](assets/monkey-precision-recall.png) | [![Precision vs. confidence. Overall precision reached 1.00 at a confidence threshold of 0.945.](assets/monkey-precision-confidence.png)](assets/monkey-precision-confidence.png) |
+
+At a confidence threshold of 0.945, precision reached 1.00. The curve does not show how many detections were missed at that threshold.
+
 ## Run locally
 
 Use Python 3.11 in a virtual environment. From the repository root, run the timing and label tests with no camera or third-party packages required.
